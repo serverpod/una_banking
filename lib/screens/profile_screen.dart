@@ -496,7 +496,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: CustomPaint(painter: BankMarkPainter()),
               ),
               applicationLegalese:
-                  'A demo of the una Flutter package. Every person, company and '
+                  'A demo of the Una kit Flutter package. Every person, company and '
                   'number in it is fictional.',
             ),
           ),
