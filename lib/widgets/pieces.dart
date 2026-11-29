@@ -388,7 +388,8 @@ class RoundAction extends StatelessWidget {
   final String label;
   final VoidCallback onPressed;
 
-  /// Drawn over the hero's gradient: white glass instead of the theme's
+  /// Drawn over the hero's picture: on a disc of glass — Liquid Glass on
+  /// iOS and macOS, frosted glass elsewhere — instead of the theme's
   /// secondary fill.
   final bool onImage;
 
@@ -399,6 +400,39 @@ class RoundAction extends StatelessWidget {
     final mobile = theme.formFactor == FormFactor.mobile;
     final disc = mobile ? 52.0 : 48.0;
     const white = Color(0xFFFFFFFF);
+    if (onImage) {
+      // The disc is the button; the caption under it is pressed with it.
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton.glass(
+            icon: PhosphorIcon(icon, size: 22),
+            semanticLabel: label,
+            onPressed: onPressed,
+            style: ButtonTheme(width: disc, height: disc),
+          ),
+          const Gap.xs(),
+          ExcludeSemantics(
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onPressed,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.caption.copyWith(
+                    fontWeight: FontWeight.w500,
+                    color: white,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
     return Pressable(
       onPressed: onPressed,
       semanticLabel: label,
@@ -407,11 +441,7 @@ class RoundAction extends StatelessWidget {
         final hovered =
             states.contains(WidgetState.hovered) ||
             states.contains(WidgetState.pressed);
-        final fill = onImage
-            ? white.withValues(alpha: hovered ? .3 : .2)
-            : hovered
-            ? scheme.accent
-            : scheme.secondary;
+        final fill = hovered ? scheme.accent : scheme.secondary;
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -427,7 +457,7 @@ class RoundAction extends StatelessWidget {
                     child: PhosphorIcon(
                       icon,
                       size: 22,
-                      color: onImage ? white : scheme.foreground,
+                      color: scheme.foreground,
                     ),
                   ),
                 ),
@@ -440,7 +470,7 @@ class RoundAction extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.caption.copyWith(
                 fontWeight: FontWeight.w500,
-                color: onImage ? white : scheme.foreground,
+                color: scheme.foreground,
               ),
             ),
           ],
@@ -516,7 +546,6 @@ Future<T?> showFlow<T>(
     builder: (context) => Dialog(
       title: Text(title),
       description: description == null ? null : Text(description),
-      showCloseButton: true,
       style: DialogTheme(constraints: BoxConstraints(maxWidth: maxWidth)),
       child: builder(context),
     ),

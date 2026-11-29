@@ -1392,7 +1392,6 @@ Future<void> showTxnDetail(BuildContext context, Txn txn) {
   return showDialog<void>(
     context: context,
     builder: (context) => Dialog(
-      showCloseButton: true,
       style: const DialogTheme(constraints: BoxConstraints(maxWidth: 480)),
       child: _TxnDetail(txnId: txn.id),
     ),
