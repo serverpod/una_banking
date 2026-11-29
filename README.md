@@ -5,7 +5,7 @@ and reveal, payments between friends, exchange, analytics and savings
 vaults — built entirely from the widgets of
 [una](https://github.com/serverpod/una), a Flutter UI package.
 
-**Try it:** <https://docs.serverpod.dev/una_banking/>
+**Try it:** <https://banking.unakit.dev/>
 
 <p>
   <img src="docs/desktop.png" alt="Una Banking on a desktop: the total balance over a coral gradient, the latest transactions, cards, this month's spending charted against last month's, and savings vaults" width="72%">
