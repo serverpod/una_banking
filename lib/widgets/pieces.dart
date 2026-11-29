@@ -571,22 +571,3 @@ String ago(DateTime date) {
   if (difference.inHours < 24) return '${difference.inHours} h ago';
   return dayHeading(date);
 }
-
-/// A button's label that shrinks with an ellipsis when the button is given
-/// less room than the label needs (a button in an `Expanded`): `Button`
-/// lays its label out at its natural width.
-class ButtonLabel extends StatelessWidget {
-  const ButtonLabel(this.text, {super.key});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Flexible(
-    child: Text(
-      text,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      softWrap: false,
-    ),
-  );
-}

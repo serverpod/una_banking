@@ -60,72 +60,64 @@ class _BankShellState extends State<BankShell> {
         return SignalBuilder(
           builder: (context, _) {
             final destination = destinationProvider.of(context).value;
-            final session = context.bank;
-            return ListenableBuilder(
-              listenable: session,
-              builder: (context, _) {
-                final theme = Theme.of(context);
-                final portrait = (theme.navigationBarTheme.iconSize ?? 24) + 4;
-                return NavigationScaffold(
-                  layout: wide
-                      ? NavigationLayout.auto
-                      : NavigationLayout.bottomBar,
-                  selectedIndex: destination.index,
-                  onDestinationSelected: (index) =>
-                      context.goTo(Destination.values[index]),
-                  destinations: [
-                    const NavigationDestination(
-                      icon: PhosphorIcon(PhosphorIconsRegular.house),
-                      selectedIcon: PhosphorIcon(PhosphorIconsFill.house),
-                      label: 'Home',
-                    ),
-                    const NavigationDestination(
-                      icon: PhosphorIcon(PhosphorIconsRegular.creditCard),
-                      selectedIcon: PhosphorIcon(PhosphorIconsFill.creditCard),
-                      label: 'Cards',
-                    ),
-                    const NavigationDestination(
-                      icon: PhosphorIcon(PhosphorIconsRegular.arrowsLeftRight),
-                      selectedIcon: PhosphorIcon(
-                        PhosphorIconsFill.arrowsLeftRight,
-                      ),
-                      label: 'Payments',
-                    ),
-                    const NavigationDestination(
-                      icon: PhosphorIcon(PhosphorIconsRegular.chartPieSlice),
-                      selectedIcon: PhosphorIcon(
-                        PhosphorIconsFill.chartPieSlice,
-                      ),
-                      label: 'Analytics',
-                    ),
-                    NavigationDestination(
-                      icon: PersonAvatar(People.me, size: portrait),
-                      selectedIcon: _RingedPortrait(size: portrait),
-                      label: 'Profile',
-                      showInTopBar: false,
-                    ),
-                  ],
-                  leading: BankLogo(
-                    onPressed: () => context.goTo(Destination.home),
+            final theme = Theme.of(context);
+            final portrait = (theme.navigationBarTheme.iconSize ?? 24) + 4;
+            return NavigationScaffold(
+              layout: wide ? NavigationLayout.auto : NavigationLayout.bottomBar,
+              selectedIndex: destination.index,
+              onDestinationSelected: (index) =>
+                  context.goTo(Destination.values[index]),
+              destinations: [
+                const NavigationDestination(
+                  icon: PhosphorIcon(PhosphorIconsRegular.house),
+                  selectedIcon: PhosphorIcon(PhosphorIconsFill.house),
+                  label: 'Home',
+                ),
+                const NavigationDestination(
+                  icon: PhosphorIcon(PhosphorIconsRegular.creditCard),
+                  selectedIcon: PhosphorIcon(PhosphorIconsFill.creditCard),
+                  label: 'Cards',
+                ),
+                const NavigationDestination(
+                  icon: PhosphorIcon(PhosphorIconsRegular.arrowsLeftRight),
+                  selectedIcon: PhosphorIcon(
+                    PhosphorIconsFill.arrowsLeftRight,
                   ),
-                  actions: [
-                    const _HideBalancesButton(),
-                    const _NotificationsButton(),
-                    const _AccountMenu(),
-                  ],
-                  mobileAppBar: const _MobileAppBar(),
-                  body: DestinationStack(
-                    index: destination.index,
-                    builders: [
-                      (context) => const HomeScreen(),
-                      (context) => const CardsScreen(),
-                      (context) => const PaymentsScreen(),
-                      (context) => const AnalyticsScreen(),
-                      (context) => const ProfileScreen(),
-                    ],
+                  label: 'Payments',
+                ),
+                const NavigationDestination(
+                  icon: PhosphorIcon(PhosphorIconsRegular.chartPieSlice),
+                  selectedIcon: PhosphorIcon(
+                    PhosphorIconsFill.chartPieSlice,
                   ),
-                );
-              },
+                  label: 'Analytics',
+                ),
+                NavigationDestination(
+                  icon: PersonAvatar(People.me, size: portrait),
+                  selectedIcon: _RingedPortrait(size: portrait),
+                  label: 'Profile',
+                  showInTopBar: false,
+                ),
+              ],
+              leading: BankLogo(
+                onPressed: () => context.goTo(Destination.home),
+              ),
+              actions: [
+                const _HideBalancesButton(),
+                const _NotificationsButton(),
+                const _AccountMenu(),
+              ],
+              mobileAppBar: const _MobileAppBar(),
+              body: DestinationStack(
+                index: destination.index,
+                builders: [
+                  (context) => const HomeScreen(),
+                  (context) => const CardsScreen(),
+                  (context) => const PaymentsScreen(),
+                  (context) => const AnalyticsScreen(),
+                  (context) => const ProfileScreen(),
+                ],
+              ),
             );
           },
         );
@@ -236,18 +228,21 @@ class _AccountMenu extends StatelessWidget {
         MenuItem(
           leading: const PhosphorIcon(PhosphorIconsRegular.drop),
           items: [
-            for (final mode in LiquidGlassMode.values)
-              MenuItem(
-                leading: mode == glass.value
-                    ? const PhosphorIcon(PhosphorIconsBold.check)
-                    : const SizedBox.square(dimension: 16),
-                onPressed: () => glass.value = mode,
-                child: Text(switch (mode) {
-                  LiquidGlassMode.auto => 'Automatic',
-                  LiquidGlassMode.always => 'On',
-                  LiquidGlassMode.never => 'Off',
-                }),
-              ),
+            MenuRadioGroup<LiquidGlassMode>(
+              value: glass.value,
+              onChanged: (mode) => glass.value = mode,
+              children: [
+                for (final mode in LiquidGlassMode.values)
+                  MenuRadioItem(
+                    value: mode,
+                    child: Text(switch (mode) {
+                      LiquidGlassMode.auto => 'Automatic',
+                      LiquidGlassMode.always => 'On',
+                      LiquidGlassMode.never => 'Off',
+                    }),
+                  ),
+              ],
+            ),
           ],
           child: const Text('Liquid Glass'),
         ),

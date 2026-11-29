@@ -13,91 +13,87 @@ class PaymentsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final session = context.bank;
-    return ListenableBuilder(
-      listenable: session,
-      builder: (context, _) => PageContainer(
-        scrollable: true,
-        maxWidth: 1200,
-        child: FormFactorBuilder(
-          mobile: (context) => const UnaColumn(
-            gap: GapSize.lg,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _QuickActions(),
-              _Contacts(),
-              _Requests(),
-              _Scheduled(),
-              _RecentTransfers(),
-            ],
-          ),
-          desktop: (context) => UnaColumn(
-            gap: GapSize.lg,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              PageHeader(
-                title: 'Payments',
-                subtitle: 'Send, request and exchange, free between friends',
-                actions: [
-                  Button.outline(
-                    leading: const PhosphorIcon(PhosphorIconsRegular.handCoins),
-                    onPressed: () => showRequestFlow(context),
-                    child: const Text('Request'),
+    return PageContainer(
+      scrollable: true,
+      maxWidth: 1200,
+      child: FormFactorBuilder(
+        mobile: (context) => const UnaColumn(
+          gap: GapSize.lg,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _QuickActions(),
+            _Contacts(),
+            _Requests(),
+            _Scheduled(),
+            _RecentTransfers(),
+          ],
+        ),
+        desktop: (context) => UnaColumn(
+          gap: GapSize.lg,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PageHeader(
+              title: 'Payments',
+              subtitle: 'Send, request and exchange, free between friends',
+              actions: [
+                Button.outline(
+                  leading: const PhosphorIcon(PhosphorIconsRegular.handCoins),
+                  onPressed: () => showRequestFlow(context),
+                  child: const Text('Request'),
+                ),
+                Button(
+                  leading: const PhosphorIcon(
+                    PhosphorIconsBold.paperPlaneTilt,
                   ),
-                  Button(
-                    leading: const PhosphorIcon(
-                      PhosphorIconsBold.paperPlaneTilt,
-                    ),
-                    onPressed: () => showSendFlow(context),
-                    child: const Text('Send money'),
-                  ),
-                ],
-              ),
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final gap = Theme.of(context).layoutTheme.gap(GapSize.lg);
-                  const left = UnaColumn(
-                    gap: GapSize.lg,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _Contacts(),
-                      _Requests(),
-                      _Scheduled(),
-                    ],
-                  );
-                  const right = UnaColumn(
-                    gap: GapSize.lg,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Card(
-                        title: Text('Exchange'),
-                        description: Text(
-                          'Between your accounts, at the mid-market rate',
-                        ),
-                        child: ExchangePanel(inFlow: false),
+                  onPressed: () => showSendFlow(context),
+                  child: const Text('Send money'),
+                ),
+              ],
+            ),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final gap = Theme.of(context).layoutTheme.gap(GapSize.lg);
+                const left = UnaColumn(
+                  gap: GapSize.lg,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _Contacts(),
+                    _Requests(),
+                    _Scheduled(),
+                  ],
+                );
+                const right = UnaColumn(
+                  gap: GapSize.lg,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Card(
+                      title: Text('Exchange'),
+                      description: Text(
+                        'Between your accounts, at the mid-market rate',
                       ),
-                      _RecentTransfers(),
-                    ],
+                      child: ExchangePanel(inFlow: false),
+                    ),
+                    _RecentTransfers(),
+                  ],
+                );
+                if (constraints.maxWidth < 860) {
+                  return const UnaColumn(
+                    gap: GapSize.lg,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [left, right],
                   );
-                  if (constraints.maxWidth < 860) {
-                    return const UnaColumn(
-                      gap: GapSize.lg,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [left, right],
-                    );
-                  }
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Expanded(flex: 6, child: left),
-                      SizedBox(width: gap),
-                      const Expanded(flex: 5, child: right),
-                    ],
-                  );
-                },
-              ),
-            ],
-          ),
+                }
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Expanded(flex: 6, child: left),
+                    SizedBox(width: gap),
+                    const Expanded(flex: 5, child: right),
+                  ],
+                );
+              },
+            ),
+          ],
         ),
       ),
     );

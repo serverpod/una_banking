@@ -55,7 +55,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final session = context.bank;
     return SignalBuilder(
       builder: (context, _) {
         // Read in the builder's own body, where the signals are tracked;
@@ -63,70 +62,64 @@ class _ProfileScreenState extends State<ProfileScreen> {
         themeModeProvider.of(context).value;
         liquidGlassProvider.of(context).value;
         textScaleProvider.of(context).value;
-        return ListenableBuilder(
-          listenable: session,
-          builder: (context, _) {
-            final sections = [
-              _header(context),
-              _appearance(context),
-              _securitySection(context),
-              _notifications(context),
-              _account(context),
-              _help(context),
-            ];
-            return PageContainer(
-              scrollable: true,
-              maxWidth: 1100,
-              child: FormFactorBuilder(
-                mobile: (context) => UnaColumn(
-                  gap: GapSize.lg,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: sections,
+        final sections = [
+          _header(context),
+          _appearance(context),
+          _securitySection(context),
+          _notifications(context),
+          _account(context),
+          _help(context),
+        ];
+        return PageContainer(
+          scrollable: true,
+          maxWidth: 1100,
+          child: FormFactorBuilder(
+            mobile: (context) => UnaColumn(
+              gap: GapSize.lg,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: sections,
+            ),
+            desktop: (context) => UnaColumn(
+              gap: GapSize.lg,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const PageHeader(
+                  title: 'Profile',
+                  subtitle: 'Your plan, the app, and keeping it all safe',
                 ),
-                desktop: (context) => UnaColumn(
-                  gap: GapSize.lg,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const PageHeader(
-                      title: 'Profile',
-                      subtitle: 'Your plan, the app, and keeping it all safe',
-                    ),
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final gap = Theme.of(context).layoutTheme
-                            .gap(GapSize.lg);
-                        final left = UnaColumn(
-                          gap: GapSize.lg,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [sections[0], sections[1], sections[4]],
-                        );
-                        final right = UnaColumn(
-                          gap: GapSize.lg,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [sections[2], sections[3], sections[5]],
-                        );
-                        if (constraints.maxWidth < 820) {
-                          return UnaColumn(
-                            gap: GapSize.lg,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: sections,
-                          );
-                        }
-                        return Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(child: left),
-                            SizedBox(width: gap),
-                            Expanded(child: right),
-                          ],
-                        );
-                      },
-                    ),
-                  ],
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final gap = Theme.of(context).layoutTheme.gap(GapSize.lg);
+                    final left = UnaColumn(
+                      gap: GapSize.lg,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [sections[0], sections[1], sections[4]],
+                    );
+                    final right = UnaColumn(
+                      gap: GapSize.lg,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [sections[2], sections[3], sections[5]],
+                    );
+                    if (constraints.maxWidth < 820) {
+                      return UnaColumn(
+                        gap: GapSize.lg,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: sections,
+                      );
+                    }
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: left),
+                        SizedBox(width: gap),
+                        Expanded(child: right),
+                      ],
+                    );
+                  },
                 ),
-              ),
-            );
-          },
+              ],
+            ),
+          ),
         );
       },
     );
@@ -212,7 +205,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           control: SegmentedControl<ThemeMode>(
             value: themeMode.value,
             size: ControlSize.sm,
-            expand: mobile,
+            expands: mobile,
             onChanged: (mode) => themeMode.value = mode,
             segments: const [
               Segment(value: ThemeMode.light, label: Text('Light')),
@@ -229,7 +222,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           control: SegmentedControl<LiquidGlassMode>(
             value: glass.value,
             size: ControlSize.sm,
-            expand: mobile,
+            expands: mobile,
             onChanged: (mode) => glass.value = mode,
             segments: const [
               Segment(value: LiquidGlassMode.auto, label: Text('Auto')),

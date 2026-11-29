@@ -35,15 +35,14 @@ class AmountInput extends ChangeNotifier {
   }
 }
 
-/// A large amount in [currency] as it is typed, with the keys under it on a
-/// phone (and the keyboard's digits everywhere).
+/// A large amount in [currency] as it is typed, with the keys under it; the
+/// keyboard's digits work too.
 class AmountEntry extends StatefulWidget {
   const AmountEntry({
     required this.input,
     required this.currency,
     this.caption,
     this.error,
-    this.showKeypad = true,
     super.key,
   });
 
@@ -55,8 +54,6 @@ class AmountEntry extends StatefulWidget {
 
   /// Replaces the caption in the destructive colour: "More than you have".
   final String? error;
-
-  final bool showKeypad;
 
   @override
   State<AmountEntry> createState() => _AmountEntryState();
@@ -138,16 +135,14 @@ class _AmountEntryState extends State<AmountEntry> {
                         child: widget.caption ?? const SizedBox.shrink(),
                       ),
               ),
-              if (widget.showKeypad) ...[
-                const Gap.md(),
-                Keypad(
-                  onKey: (key) {
-                    Haptics.selection(context);
-                    widget.input.press(key, widget.currency);
-                  },
-                  decimal: widget.currency.decimals > 0,
-                ),
-              ],
+              const Gap.md(),
+              Keypad(
+                onKey: (key) {
+                  Haptics.selection(context);
+                  widget.input.press(key, widget.currency);
+                },
+                decimal: widget.currency.decimals > 0,
+              ),
             ],
           );
         },

@@ -32,124 +32,118 @@ class _CardsScreenState extends State<CardsScreen> {
         // Read here, in the builder's own body, where the signal is
         // tracked.
         final selectedId = selected.value;
-        return ListenableBuilder(
-          listenable: session,
-          builder: (context, _) {
-            final card = session.maybeCard(selectedId) ?? session.cards.first;
-            final revealed = _revealed == card.id;
-            void reveal() =>
-                setState(() => _revealed = revealed ? null : card.id);
-            return PageContainer(
-              scrollable: true,
-              maxWidth: 1200,
-              child: FormFactorBuilder(
-                mobile: (context) => UnaColumn(
-                  gap: GapSize.lg,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _CardCarousel(
-                      cards: session.cards,
-                      selected: card,
-                      revealed: revealed,
-                      onSelected: (card) => selected.value = card.id,
-                    ),
-                    _CardActions(
-                      card: card,
-                      revealed: revealed,
-                      onReveal: reveal,
-                    ),
-                    _SpendingLimit(card: card),
-                    _CardDetails(
-                      card: card,
-                      revealed: revealed,
-                      onReveal: reveal,
-                    ),
-                    _Security(card: card),
-                    _CardTransactions(card: card),
-                    Button.outline(
-                      leading: const PhosphorIcon(PhosphorIconsRegular.plus),
+        final card = session.maybeCard(selectedId) ?? session.cards.first;
+        final revealed = _revealed == card.id;
+        void reveal() => setState(() => _revealed = revealed ? null : card.id);
+        return PageContainer(
+          scrollable: true,
+          maxWidth: 1200,
+          child: FormFactorBuilder(
+            mobile: (context) => UnaColumn(
+              gap: GapSize.lg,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _CardCarousel(
+                  cards: session.cards,
+                  selected: card,
+                  revealed: revealed,
+                  onSelected: (card) => selected.value = card.id,
+                ),
+                _CardActions(
+                  card: card,
+                  revealed: revealed,
+                  onReveal: reveal,
+                ),
+                _SpendingLimit(card: card),
+                _CardDetails(
+                  card: card,
+                  revealed: revealed,
+                  onReveal: reveal,
+                ),
+                _Security(card: card),
+                _CardTransactions(card: card),
+                Button.outline(
+                  leading: const PhosphorIcon(PhosphorIconsRegular.plus),
+                  onPressed: () => showOrderCardFlow(context),
+                  child: const Text('New card'),
+                ),
+              ],
+            ),
+            desktop: (context) => UnaColumn(
+              gap: GapSize.lg,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                PageHeader(
+                  title: 'Cards',
+                  subtitle:
+                      '${session.cards.length} cards, one account behind them all',
+                  actions: [
+                    Button(
+                      leading: const PhosphorIcon(PhosphorIconsBold.plus),
                       onPressed: () => showOrderCardFlow(context),
                       child: const Text('New card'),
                     ),
                   ],
                 ),
-                desktop: (context) => UnaColumn(
-                  gap: GapSize.lg,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    PageHeader(
-                      title: 'Cards',
-                      subtitle:
-                          '${session.cards.length} cards, one account behind them all',
-                      actions: [
-                        Button(
-                          leading: const PhosphorIcon(PhosphorIconsBold.plus),
-                          onPressed: () => showOrderCardFlow(context),
-                          child: const Text('New card'),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final gap = Theme.of(
+                      context,
+                    ).layoutTheme.gap(GapSize.xl);
+                    final left = UnaColumn(
+                      gap: GapSize.lg,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 460),
+                          child: BankCardView(card, revealed: revealed),
                         ),
+                        _CardPicker(
+                          cards: session.cards,
+                          selected: card,
+                          onSelected: (card) => selected.value = card.id,
+                        ),
+                        _CardActions(
+                          card: card,
+                          revealed: revealed,
+                          onReveal: reveal,
+                        ),
+                        _SpendingLimit(card: card),
                       ],
-                    ),
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final gap = Theme.of(
-                          context,
-                        ).layoutTheme.gap(GapSize.xl);
-                        final left = UnaColumn(
-                          gap: GapSize.lg,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 460),
-                              child: BankCardView(card, revealed: revealed),
-                            ),
-                            _CardPicker(
-                              cards: session.cards,
-                              selected: card,
-                              onSelected: (card) => selected.value = card.id,
-                            ),
-                            _CardActions(
-                              card: card,
-                              revealed: revealed,
-                              onReveal: reveal,
-                            ),
-                            _SpendingLimit(card: card),
-                          ],
-                        );
-                        final right = UnaColumn(
-                          gap: GapSize.lg,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _CardDetails(
-                              card: card,
-                              revealed: revealed,
-                              onReveal: reveal,
-                            ),
-                            _Security(card: card),
-                            _CardTransactions(card: card),
-                          ],
-                        );
-                        if (constraints.maxWidth < 860) {
-                          return UnaColumn(
-                            gap: GapSize.lg,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [left, right],
-                          );
-                        }
-                        return Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(flex: 5, child: left),
-                            SizedBox(width: gap),
-                            Expanded(flex: 6, child: right),
-                          ],
-                        );
-                      },
-                    ),
-                  ],
+                    );
+                    final right = UnaColumn(
+                      gap: GapSize.lg,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _CardDetails(
+                          card: card,
+                          revealed: revealed,
+                          onReveal: reveal,
+                        ),
+                        _Security(card: card),
+                        _CardTransactions(card: card),
+                      ],
+                    );
+                    if (constraints.maxWidth < 860) {
+                      return UnaColumn(
+                        gap: GapSize.lg,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [left, right],
+                      );
+                    }
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(flex: 5, child: left),
+                        SizedBox(width: gap),
+                        Expanded(flex: 6, child: right),
+                      ],
+                    );
+                  },
                 ),
-              ),
-            );
-          },
+              ],
+            ),
+          ),
         );
       },
     );
@@ -195,7 +189,6 @@ class _CardCarouselState extends State<_CardCarousel> {
               controller: _controller,
               initialPage: index,
               viewportFraction: .86,
-              spacing: 12,
               height: width / BankCardView.aspectRatio + 24,
               onPageChanged: (page) => widget.onSelected(widget.cards[page]),
               semanticLabel: 'Your cards',
@@ -242,8 +235,8 @@ class _CardPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Wrap(
-      spacing: 10,
-      runSpacing: 10,
+      spacing: theme.layoutTheme.gap(GapSize.sm),
+      runSpacing: theme.layoutTheme.gap(GapSize.sm),
       children: [
         for (final card in cards)
           Pressable(
@@ -263,7 +256,7 @@ class _CardPicker extends StatelessWidget {
                       side: BorderSide(
                         color: card == selected
                             ? theme.colorScheme.tint
-                            : const Color(0x00000000),
+                            : theme.colorScheme.tint.withValues(alpha: 0),
                         width: 2,
                       ),
                     ),
@@ -419,7 +412,7 @@ class _SpendingLimitState extends State<_SpendingLimit> {
           Wrap(
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.end,
-            spacing: 8,
+            spacing: theme.layoutTheme.gap(GapSize.sm),
             children: [
               Row(
                 mainAxisSize: MainAxisSize.min,

@@ -379,7 +379,7 @@ class _SendFlowState extends State<_SendFlow> {
                 onPressed: _sending
                     ? null
                     : () => setState(() => _step = _SendStep.amount),
-                child: const ButtonLabel('Back'),
+                child: const Text('Back'),
               ),
             ),
             Expanded(
@@ -388,7 +388,7 @@ class _SendFlowState extends State<_SendFlow> {
                 loading: _sending,
                 onPressed: _send,
                 leading: const PhosphorIcon(PhosphorIconsBold.paperPlaneTilt),
-                child: ButtonLabel('Send ${money(_amount.value, _currency)}'),
+                child: Text('Send ${money(_amount.value, _currency)}'),
               ),
             ),
           ],
@@ -520,7 +520,11 @@ class _PersonChoice extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: selected ? scheme.tint : const Color(0x00000000),
+                  // Fade the tint's own alpha: from transparent black the ring
+                  // would pass through grey.
+                  color: selected
+                      ? scheme.tint
+                      : scheme.tint.withValues(alpha: 0),
                   width: 2,
                 ),
               ),
@@ -947,7 +951,7 @@ class _AddMoneyFlowState extends State<_AddMoneyFlow> {
           ),
           Wrap(
             alignment: WrapAlignment.center,
-            spacing: 8,
+            spacing: theme.layoutTheme.gap(GapSize.sm),
             children: [
               for (final preset in [50, 100, 250, 500])
                 Chip(
@@ -1161,7 +1165,7 @@ class _OrderCardFlowState extends State<_OrderCardFlow> {
         ),
         SegmentedControl<CardKind>(
           value: _kind,
-          expand: true,
+          expands: true,
           onChanged: (kind) => setState(() {
             _kind = kind;
             _design = switch (kind) {
@@ -1408,164 +1412,160 @@ class _TxnDetail extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final session = context.bank;
-    return ListenableBuilder(
-      listenable: session,
-      builder: (context, _) {
-        final txn = session.txn(txnId);
-        if (txn == null) return const SizedBox.shrink();
-        final card = session.maybeCard(txn.cardId);
-        return UnaColumn(
-          gap: GapSize.md,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    final txn = session.txn(txnId);
+    if (txn == null) return const SizedBox.shrink();
+    final card = session.maybeCard(txn.cardId);
+    return UnaColumn(
+      gap: GapSize.md,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Column(
           children: [
-            Column(
+            TxnAvatar(txn, size: 64),
+            const Gap.sm(),
+            Text(
+              txn.title,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.large.copyWith(
+                color: scheme.foreground,
+              ),
+            ),
+            const Gap.xs(),
+            AmountText(
+              txn.amount,
+              txn.currency,
+              sign: true,
+              colorIncoming: true,
+              strike: txn.status == TxnStatus.declined,
+              style: theme.textTheme.h2.copyWith(color: scheme.foreground),
+            ),
+            if (txn.currency != Currency.eur && txn.kind == TxnKind.card)
+              Text(
+                '≈ ${money(txn.inEuros, Currency.eur)} at ${rate(txn.currency, Currency.eur).toStringAsFixed(4)}',
+                style: theme.textTheme.caption.tabular,
+              ),
+            const Gap.xs(),
+            Text(
+              DateFormat('EEEE d MMMM, HH:mm').format(txn.date),
+              style: theme.textTheme.muted,
+            ),
+            if (txn.status != TxnStatus.completed) ...[
+              const Gap.sm(),
+              Badge(
+                variant: txn.status == TxnStatus.declined
+                    ? BadgeVariant.destructive
+                    : BadgeVariant.secondary,
+                child: Text(
+                  txn.status == TxnStatus.declined
+                      ? 'Declined · card frozen at the time'
+                      : txn.status.label,
+                ),
+              ),
+            ],
+          ],
+        ),
+        if (txn.kind == TxnKind.card && txn.merchant != null)
+          MapPreview(
+            seed: txn.merchant!.name.hashCode,
+            label: txn.merchant!.place,
+          ),
+        if (txn.note != null)
+          Card(
+            style: const CardTheme(padding: EdgeInsets.all(14)),
+            child: Row(
               children: [
-                TxnAvatar(txn, size: 64),
+                PhosphorIcon(
+                  PhosphorIconsRegular.chatCircleText,
+                  size: 18,
+                  color: scheme.mutedForeground,
+                ),
                 const Gap.sm(),
-                Text(
-                  txn.title,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.large.copyWith(
-                    color: scheme.foreground,
-                  ),
-                ),
-                const Gap.xs(),
-                AmountText(
-                  txn.amount,
-                  txn.currency,
-                  sign: true,
-                  colorIncoming: true,
-                  strike: txn.status == TxnStatus.declined,
-                  style: theme.textTheme.h2.copyWith(color: scheme.foreground),
-                ),
-                if (txn.currency != Currency.eur && txn.kind == TxnKind.card)
-                  Text(
-                    '≈ ${money(txn.inEuros, Currency.eur)} at ${rate(txn.currency, Currency.eur).toStringAsFixed(4)}',
-                    style: theme.textTheme.caption.tabular,
-                  ),
-                const Gap.xs(),
-                Text(
-                  DateFormat('EEEE d MMMM, HH:mm').format(txn.date),
-                  style: theme.textTheme.muted,
-                ),
-                if (txn.status != TxnStatus.completed) ...[
-                  const Gap.sm(),
-                  Badge(
-                    variant: txn.status == TxnStatus.declined
-                        ? BadgeVariant.destructive
-                        : BadgeVariant.secondary,
-                    child: Text(
-                      txn.status == TxnStatus.declined
-                          ? 'Declined · card frozen at the time'
-                          : txn.status.label,
-                    ),
-                  ),
-                ],
+                Expanded(child: Text('“${txn.note}”')),
               ],
             ),
-            if (txn.kind == TxnKind.card && txn.merchant != null)
-              MapPreview(
-                seed: txn.merchant!.name.hashCode,
-                label: txn.merchant!.place,
-              ),
-            if (txn.note != null)
-              Card(
-                style: const CardTheme(padding: EdgeInsets.all(14)),
-                child: Row(
-                  children: [
-                    PhosphorIcon(
-                      PhosphorIconsRegular.chatCircleText,
-                      size: 18,
-                      color: scheme.mutedForeground,
+          ),
+        ListSection(
+          margin: EdgeInsets.zero,
+          children: [
+            ListTile(
+              leading: IconTile(icon: PhosphorIcon(txn.category.icon)),
+              title: const Text('Category'),
+              trailing: Select<TxnCategory>(
+                value: txn.category,
+                onChanged: (category) {
+                  if (category != null) {
+                    session.setCategory(txn, category);
+                  }
+                },
+                options: [
+                  for (final category in TxnCategory.values)
+                    SelectOption(
+                      value: category,
+                      child: Text(category.label),
                     ),
-                    const Gap.sm(),
-                    Expanded(child: Text('“${txn.note}”')),
-                  ],
-                ),
-              ),
-            ListSection(
-              margin: EdgeInsets.zero,
-              children: [
-                ListTile(
-                  leading: IconTile(icon: PhosphorIcon(txn.category.icon)),
-                  title: const Text('Category'),
-                  trailing: Select<TxnCategory>(
-                    value: txn.category,
-                    onChanged: (category) {
-                      if (category != null) {
-                        session.setCategory(txn, category);
-                      }
-                    },
-                    options: [
-                      for (final category in TxnCategory.values)
-                        SelectOption(
-                          value: category,
-                          child: Text(category.label),
-                        ),
-                    ],
-                    selectedOptionBuilder: (context, category) =>
-                        Text(category.label),
-                  ),
-                ),
-                if (card != null)
-                  ListTile(
-                    leading: SizedBox(
-                      width: 40,
-                      child: BankCardView(card, compact: true),
-                    ),
-                    title: Text(card.name),
-                    subtitle: Text(card.masked),
-                  ),
-                ListTile(
-                  leading: const IconTile(
-                    icon: PhosphorIcon(PhosphorIconsRegular.hash),
-                  ),
-                  title: const Text('Reference'),
-                  value: Text(
-                    'UNA${txn.id.toUpperCase().padLeft(6, '0')}',
-                    style: theme.textTheme.small.tabular,
-                  ),
-                ),
-              ],
-            ),
-            if (txn.amount < 0 && txn.kind == TxnKind.card)
-              UnaRow(
-                gap: GapSize.sm,
-                children: [
-                  Expanded(
-                    child: Button.secondary(
-                      leading: const PhosphorIcon(
-                        PhosphorIconsRegular.usersThree,
-                      ),
-                      onPressed: () => showSplitFlow(context, txn),
-                      child: const ButtonLabel('Split bill'),
-                    ),
-                  ),
-                  Expanded(
-                    child: Button.outline(
-                      leading: const PhosphorIcon(PhosphorIconsRegular.receipt),
-                      onPressed: () => showDemoToast(
-                        context,
-                        'Receipt added',
-                        description: 'A photo of it is kept with the payment.',
-                      ),
-                      child: const ButtonLabel('Add receipt'),
-                    ),
-                  ),
                 ],
+                selectedOptionBuilder: (context, category) =>
+                    Text(category.label),
               ),
-            Button.ghost(
-              leading: const PhosphorIcon(PhosphorIconsRegular.question),
-              onPressed: () => showDemoToast(
-                context,
-                'We are on it',
-                description: 'A specialist will look at this payment and reply in the app.',
+            ),
+            if (card != null)
+              ListTile(
+                leading: SizedBox(
+                  width: 40,
+                  child: BankCardView(card, compact: true),
+                ),
+                title: Text(card.name),
+                subtitle: Text(card.masked),
               ),
-              child: const ButtonLabel('Something wrong with this payment?'),
+            ListTile(
+              leading: const IconTile(
+                icon: PhosphorIcon(PhosphorIconsRegular.hash),
+              ),
+              title: const Text('Reference'),
+              value: Text(
+                'UNA${txn.id.toUpperCase().padLeft(6, '0')}',
+                style: theme.textTheme.small.tabular,
+              ),
             ),
           ],
-        );
-      },
+        ),
+        if (txn.amount < 0 && txn.kind == TxnKind.card)
+          UnaRow(
+            gap: GapSize.sm,
+            children: [
+              Expanded(
+                child: Button.secondary(
+                  leading: const PhosphorIcon(
+                    PhosphorIconsRegular.usersThree,
+                  ),
+                  onPressed: () => showSplitFlow(context, txn),
+                  child: const Text('Split bill'),
+                ),
+              ),
+              Expanded(
+                child: Button.outline(
+                  leading: const PhosphorIcon(PhosphorIconsRegular.receipt),
+                  onPressed: () => showDemoToast(
+                    context,
+                    'Receipt added',
+                    description: 'A photo of it is kept with the payment.',
+                  ),
+                  child: const Text('Add receipt'),
+                ),
+              ),
+            ],
+          ),
+        Button.ghost(
+          leading: const PhosphorIcon(PhosphorIconsRegular.question),
+          onPressed: () => showDemoToast(
+            context,
+            'We are on it',
+            description:
+                'A specialist will look at this payment and reply in the app.',
+          ),
+          child: const Text('Something wrong with this payment?'),
+        ),
+      ],
     );
   }
 }

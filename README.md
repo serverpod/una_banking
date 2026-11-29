@@ -13,12 +13,12 @@ vaults — built entirely from the widgets of
 </p>
 
 It is one of the example apps that show what una looks like in a real
-product. Everything adapts: a desktop gets a top bar with the five pages
-and dashboards of two columns; a phone gets a floating bottom bar, flows
-in sheets and cards to swipe through. On an iPhone, iPad or Mac the bars,
-sheets and menus are Liquid Glass; Profile turns it off to show what every
-other platform gets, and switches between dark (the app's own look) and
-light.
+product. Everything adapts: from 1024 wide there is a top bar with the
+pages and dashboards of two columns; below that a floating bottom bar,
+and on a phone flows in sheets and cards to swipe through. On an iPhone,
+iPad or Mac the bars, sheets and menus are Liquid Glass; Profile turns it
+off to show what every other platform gets, and switches between dark
+(the app's own look) and light.
 
 ## What is in it
 
@@ -53,8 +53,9 @@ statement and the notifications change; nothing ever leaves the app.
 
 The package's default style (Fluid) on its own colours:
 `ColorScheme.fromSeed` with a warm coral (`#F2643D`) and warm graphite
-greys, dark by default, set in Inter with tabular figures for every
-amount. The logo is drawn in code (`lib/widgets/logo.dart`) and the web
+greys, dark by default, with charts in
+una's orange palette (`ChartPalette.orange`) rather than its default
+green, set in Inter with tabular figures for every amount. The logo is drawn in code (`lib/widgets/logo.dart`) and the web
 icons are rendered from it
 (`UPDATE_APP_ICONS=1 flutter test test/app_icons_test.dart`); so are the
 cards (`lib/widgets/bank_card.dart`) and the merchants' logos.
@@ -79,8 +80,9 @@ dependency_overrides:
     path: ../una
 ```
 
-`flutter test` runs the suite; `flutter analyze` and
-`dart format --set-exit-if-changed lib test` are what CI checks besides.
+`flutter analyze`, `flutter test` and
+`dart format --output=none --set-exit-if-changed lib test` are what CI
+runs.
 
 ## Licence
 

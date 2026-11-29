@@ -365,18 +365,6 @@ class BankSession extends ChangeNotifier {
     spentIn(today),
   ];
 
-  /// Money in this month, in euros.
-  double get incomeThisMonth => transactions
-      .where(
-        (txn) =>
-            txn.amount > 0 &&
-            txn.kind != TxnKind.exchange &&
-            txn.kind != TxnKind.vault &&
-            txn.date.year == today.year &&
-            txn.date.month == today.month,
-      )
-      .fold<double>(0, (sum, txn) => sum + txn.inEuros);
-
   // ---------------------------------------------------------------- moving
 
   bool canAfford(Currency currency, double amount) =>

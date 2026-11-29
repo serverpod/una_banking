@@ -7,10 +7,9 @@ import 'package:una/una.dart';
 /// The same painter draws the web app's icons (see
 /// `test/app_icons_test.dart`).
 class BankLogo extends StatelessWidget {
-  const BankLogo({this.onPressed, this.showWordmark = true, super.key});
+  const BankLogo({this.onPressed, super.key});
 
   final VoidCallback? onPressed;
-  final bool showWordmark;
 
   // A brand asset: off the theme's scales on purpose.
   static const _gap = 10.0;
@@ -37,33 +36,31 @@ class BankLogo extends StatelessWidget {
           dimension: tile,
           child: const CustomPaint(painter: BankMarkPainter()),
         ),
-        if (showWordmark) ...[
-          const SizedBox(width: _gap),
-          ConstrainedBox(
-            // The wordmark's own width in the brand face, with room to
-            // spare: a wider fallback face clips rather than pushing the
-            // bar's actions off the edge.
-            constraints: const BoxConstraints(maxWidth: 150),
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  const TextSpan(text: 'una'),
-                  TextSpan(
-                    text: 'banking',
-                    style: style.copyWith(
-                      color: scheme.tint,
-                      fontWeight: FontWeight.w500,
-                    ),
+        const SizedBox(width: _gap),
+        ConstrainedBox(
+          // The wordmark's own width in the brand face, with room to
+          // spare: a wider fallback face clips rather than pushing the
+          // bar's actions off the edge.
+          constraints: const BoxConstraints(maxWidth: 150),
+          child: Text.rich(
+            TextSpan(
+              children: [
+                const TextSpan(text: 'una'),
+                TextSpan(
+                  text: 'banking',
+                  style: style.copyWith(
+                    color: scheme.tint,
+                    fontWeight: FontWeight.w500,
                   ),
-                ],
-              ),
-              maxLines: 1,
-              softWrap: false,
-              overflow: TextOverflow.clip,
-              style: style,
+                ),
+              ],
             ),
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.clip,
+            style: style,
           ),
-        ],
+        ),
       ],
     );
     if (onPressed == null) {

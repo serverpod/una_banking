@@ -21,16 +21,12 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final session = context.bank;
-    return ListenableBuilder(
-      listenable: session,
-      builder: (context, _) => PageContainer(
-        scrollable: true,
-        maxWidth: 1200,
-        child: FormFactorBuilder(
-          mobile: (context) => const _PhoneHome(),
-          desktop: (context) => const _DesktopHome(),
-        ),
+    return PageContainer(
+      scrollable: true,
+      maxWidth: 1200,
+      child: FormFactorBuilder(
+        mobile: (context) => const _PhoneHome(),
+        desktop: (context) => const _DesktopHome(),
       ),
     );
   }

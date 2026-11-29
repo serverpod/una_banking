@@ -41,6 +41,80 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final session = context.bank;
+    final lines = session.transactions.where(_matches).toList();
+    final days = <DateTime, List<Txn>>{};
+    for (final txn in lines) {
+      days
+          .putIfAbsent(
+            DateTime(txn.date.year, txn.date.month, txn.date.day),
+            () => [],
+          )
+          .add(txn);
+    }
+    final filters = UnaColumn(
+      gap: GapSize.sm,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SearchField(
+          placeholder: const Text('Search payments, people, notes'),
+          onChanged: (value) => setState(() => _query = value),
+        ),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
+          child: Row(
+            children: [
+              Select<String>(
+                value: _cardId,
+                allowDeselection: true,
+                placeholder: const Text('All cards'),
+                size: ControlSize.sm,
+                onChanged: (id) => setState(() => _cardId = id),
+                options: [
+                  for (final card in session.cards)
+                    SelectOption(
+                      value: card.id,
+                      child: Text('${card.name} ${card.masked}'),
+                    ),
+                ],
+                selectedOptionBuilder: (context, id) =>
+                    Text(session.maybeCard(id)?.name ?? 'All cards'),
+              ),
+              const Gap.sm(),
+              Chip(
+                label: const Text('Over €50'),
+                selected: _large,
+                onSelected: (value) => setState(() => _large = value),
+              ),
+              const Gap.sm(),
+              ChipGroup<TxnCategory>.multiple(
+                wrap: false,
+                semanticLabel: 'Categories',
+                values: _categories,
+                onValuesChanged: (values) => setState(
+                  () => _categories
+                    ..clear()
+                    ..addAll(values),
+                ),
+                items: [
+                  for (final category in TxnCategory.values)
+                    ChipGroupItem(
+                      value: category,
+                      leading: PhosphorIcon(category.icon),
+                      label: Text(category.label),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+    final total = lines
+        .where(
+          (txn) => txn.amount < 0 && txn.status != TxnStatus.declined,
+        )
+        .fold<double>(0, (sum, txn) => sum - txn.inEuros);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Transactions'),
@@ -56,154 +130,74 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
           ),
         ],
       ),
-      body: ListenableBuilder(
-        listenable: session,
-        builder: (context, _) {
-          final lines = session.transactions.where(_matches).toList();
-          final days = <DateTime, List<Txn>>{};
-          for (final txn in lines) {
-            days
-                .putIfAbsent(
-                  DateTime(txn.date.year, txn.date.month, txn.date.day),
-                  () => [],
-                )
-                .add(txn);
-          }
-          final filters = UnaColumn(
-            gap: GapSize.sm,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SearchField(
-                placeholder: const Text('Search payments, people, notes'),
-                onChanged: (value) => setState(() => _query = value),
-              ),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                clipBehavior: Clip.none,
-                child: Row(
-                  children: [
-                    Select<String>(
-                      value: _cardId,
-                      allowDeselection: true,
-                      placeholder: const Text('All cards'),
-                      size: ControlSize.sm,
-                      onChanged: (id) => setState(() => _cardId = id),
-                      options: [
-                        for (final card in session.cards)
-                          SelectOption(
-                            value: card.id,
-                            child: Text('${card.name} ${card.masked}'),
-                          ),
-                      ],
-                      selectedOptionBuilder: (context, id) =>
-                          Text(session.maybeCard(id)?.name ?? 'All cards'),
-                    ),
-                    const Gap.sm(),
-                    Chip(
-                      label: const Text('Over €50'),
-                      selected: _large,
-                      onSelected: (value) => setState(() => _large = value),
-                    ),
-                    const Gap.sm(),
-                    ChipGroup<TxnCategory>.multiple(
-                      wrap: false,
-                      semanticLabel: 'Categories',
-                      values: _categories,
-                      onValuesChanged: (values) => setState(
-                        () => _categories
-                          ..clear()
-                          ..addAll(values),
-                      ),
-                      items: [
-                        for (final category in TxnCategory.values)
-                          ChipGroupItem(
-                            value: category,
-                            leading: PhosphorIcon(category.icon),
-                            label: Text(category.label),
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          );
-          final total = lines
-              .where(
-                (txn) => txn.amount < 0 && txn.status != TxnStatus.declined,
-              )
-              .fold<double>(0, (sum, txn) => sum - txn.inEuros);
-          return PageContainer(
-            scrollable: true,
-            maxWidth: 760,
-            child: UnaColumn(
-              gap: GapSize.lg,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+      body: PageContainer(
+        scrollable: true,
+        maxWidth: 760,
+        child: UnaColumn(
+          gap: GapSize.lg,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            filters,
+            Row(
               children: [
-                filters,
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '${lines.length} ${lines.length == 1 ? 'payment' : 'payments'}',
-                        style: theme.textTheme.muted,
-                      ),
-                    ),
-                    Text('Out ', style: theme.textTheme.muted),
-                    AmountText(
-                      total,
-                      Currency.eur,
-                      style: theme.textTheme.small.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: theme.colorScheme.foreground,
-                      ),
-                    ),
-                  ],
+                Expanded(
+                  child: Text(
+                    '${lines.length} ${lines.length == 1 ? 'payment' : 'payments'}',
+                    style: theme.textTheme.muted,
+                  ),
                 ),
-                if (lines.isEmpty)
-                  Empty(
-                    icon: const PhosphorIcon(
-                      PhosphorIconsRegular.magnifyingGlass,
-                    ),
-                    title: const Text('Nothing matches'),
-                    description: const Text(
-                      'Try fewer filters or another word.',
-                    ),
-                    actions: [
-                      Button.outline(
-                        onPressed: () => setState(() {
-                          _categories.clear();
-                          _cardId = null;
-                          _large = false;
-                        }),
-                        child: const Text('Clear filters'),
-                      ),
-                    ],
+                Text('Out ', style: theme.textTheme.muted),
+                AmountText(
+                  total,
+                  Currency.eur,
+                  style: theme.textTheme.small.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: theme.colorScheme.foreground,
                   ),
-                for (final MapEntry(key: day, value: txns) in days.entries)
-                  ListSection(
-                    margin: EdgeInsets.zero,
-                    header: Text(dayHeading(day)),
-                    headerTrailing: AmountText(
-                      txns
-                          .where(
-                            (txn) =>
-                                txn.amount < 0 &&
-                                txn.status != TxnStatus.declined,
-                          )
-                          .fold<double>(0, (sum, txn) => sum + txn.inEuros),
-                      Currency.eur,
-                      style: theme.textTheme.caption,
-                    ),
-                    children: [
-                      for (final txn in txns)
-                        TxnTile(txn, onTap: () => showTxnDetail(context, txn)),
-                    ],
-                  ),
+                ),
               ],
             ),
-          );
-        },
+            if (lines.isEmpty)
+              Empty(
+                icon: const PhosphorIcon(
+                  PhosphorIconsRegular.magnifyingGlass,
+                ),
+                title: const Text('Nothing matches'),
+                description: const Text(
+                  'Try fewer filters or another word.',
+                ),
+                actions: [
+                  Button.outline(
+                    onPressed: () => setState(() {
+                      _categories.clear();
+                      _cardId = null;
+                      _large = false;
+                    }),
+                    child: const Text('Clear filters'),
+                  ),
+                ],
+              ),
+            for (final MapEntry(key: day, value: txns) in days.entries)
+              ListSection(
+                margin: EdgeInsets.zero,
+                header: Text(dayHeading(day)),
+                headerTrailing: AmountText(
+                  txns
+                      .where(
+                        (txn) =>
+                            txn.amount < 0 && txn.status != TxnStatus.declined,
+                      )
+                      .fold<double>(0, (sum, txn) => sum + txn.inEuros),
+                  Currency.eur,
+                  style: theme.textTheme.caption,
+                ),
+                children: [
+                  for (final txn in txns)
+                    TxnTile(txn, onTap: () => showTxnDetail(context, txn)),
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }

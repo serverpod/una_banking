@@ -6,9 +6,9 @@ that show the package in a real product. It deploys to
 <https://docs.serverpod.dev/una_banking/> on every push to `main`.
 
 `una`'s own `CLAUDE.md` is the reference for the package — theme
-architecture, motion, glass, overlays, Flutter gotchas, test habits — and
-Una Social and Una Cowork (`serverpod/una_social`, `serverpod/una_cowork`)
-are the sibling apps whose setup this one copies.
+architecture, motion, glass, overlays, Flutter gotchas, test habits. Una
+Social, Una Cowork, Una Dating and Una Scaffolding are sibling apps set up
+the same way.
 
 ## Depending on una
 
@@ -23,8 +23,10 @@ are the sibling apps whose setup this one copies.
 - `main.dart` builds the themes once per (brightness, Liquid Glass) pair:
   the default style on `ColorScheme.fromSeed(brandSeed, neutral:
   brandNeutral)` (a coral and warm graphite), text in Inter through a
-  static `GoogleFonts` tear-off. Dark is the default theme mode. On the
-  web it disables the browser's own context menu.
+  static `GoogleFonts` tear-off, charts in `ChartPalette.orange` rather
+  than una's default green. Dark is the default theme mode, on purpose
+  (`themeModeProvider` in `app_state.dart`). On the web it disables the
+  browser's own context menu.
 - `money.dart`: `Currency` (code, symbol, identity colour, decimals),
   the euro rates, `money()` (every amount is written by it) and
   `.tabular` for figures that line up. `CurrencyBadge` is the app's flag.
@@ -37,12 +39,15 @@ are the sibling apps whose setup this one copies.
   requests, scheduled payments and notifications, and every move
   (`send`, `exchange`, `addMoney`, `addToVault`, `setFrozen`, `split`…).
   **`SessionScope`** (an `InheritedNotifier`, put in by `App`'s builder,
-  above the navigator) is what `context.bank` reads: a widget that reads
-  the session in `build` rebuilds when it changes. A `ListenableBuilder`
-  around a page is not enough on its own: the page's `const` sections are
-  skipped by its rebuild.
-- `shell.dart` is a `NavigationScaffold`: the top bar from 1024 wide,
-  otherwise the phone's app bar and the floating bottom bar. Profile is a
+  above the navigator) is what `context.bank` reads, and it is how this
+  app rebuilds on a change: a widget that reads the session in `build`
+  depends on it. Many readers here are `const` (the shell's eye and bell,
+  Home's and Payments' sections), and a `ListenableBuilder` around a page
+  would skip them when it rebuilt, so no page has one.
+- `shell.dart` is a `NavigationScaffold`: the top bar from 1024 wide
+  (`BankShell.topBarFrom`, read from a `LayoutBuilder`: the package's
+  `auto` layout would switch at 768), otherwise its own phone app bar
+  (portrait, logo, eye and bell) and the floating bottom bar. Profile is a
   destination hidden from the desktop's top bar (the account menu reaches
   it). `?tab=` picks the first destination on the web.
 - `widgets/flows.dart`: every flow (send, request, exchange, add money,
@@ -63,9 +68,6 @@ are the sibling apps whose setup this one copies.
 - Copy theme text styles, never a bare `TextStyle(fontWeight:)` for a
   whole text. Amounts go through `AmountText`/`BalanceText` (tabular, and
   dots while balances are hidden).
-- **A `Button` lays its label out at its natural width.** A label in a
-  button that is given less room (an `Expanded` in a row) is a
-  `ButtonLabel`, which ellipsises.
 - **A `SignalBuilder` must read its signals in its own builder**, not in a
   builder nested inside it, or it asserts that it found none.
 - Nothing is a dead end: a control with nowhere to go answers with a toast
@@ -84,17 +86,22 @@ are the sibling apps whose setup this one copies.
 - `test/interactions_test.dart` covers the session's moves and, in the
   app: sending from a person to done, an amount over the balance, freezing
   a card, hiding balances, notifications, and the desktop's exchange.
-- `pumpAndSettle` is not used; pump fixed frames with `settle`.
+- `test/app_icons_test.dart` paints the logo's mark at each web icon
+  size; `UPDATE_APP_ICONS=1` writes them to `web/`.
+- `test/support.dart` holds the helpers: the three window sizes,
+  `pumpApp`, `settle` and `appContext`. `pumpAndSettle` is not used; pump
+  fixed frames with `settle`.
 
 ## Screenshots
 
-`tool/screenshot.py URL OUT WIDTH HEIGHT SCALE WAIT` drives headless Chrome
-over the DevTools protocol (needs `pip install websocket-client`) and
-waits in *real* time before it captures. `--screenshot` with
-`--virtual-time-budget` does not do: virtual time leaves charts at the
-first frame of their entrance and portraits behind `Avatar`'s fade, and
-headless Chrome will not lay a window out narrower than about 500. On a
-local build (`python3 -m http.server --directory build/web`):
+`tool/screenshot.py URL OUT WIDTH HEIGHT SCALE WAIT` starts headless
+Chrome, sets the window size and pixel ratio over the DevTools protocol
+(needs `pip install websocket-client`), loads the page, waits WAIT
+seconds of *real* time and captures it. Chrome's own `--screenshot` with
+`--virtual-time-budget`, which the sibling apps use, does not do here:
+it catches Analytics' donut and bars halfway through their entrance. On
+a local build (`flutter build web`, then
+`python3 -m http.server 8793 --directory build/web`):
 
 ```bash
 python3 tool/screenshot.py http://localhost:8793/ docs/desktop.png 1200 750 1 12

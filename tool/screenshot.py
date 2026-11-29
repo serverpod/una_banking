@@ -1,5 +1,5 @@
 """Screenshots a page in headless Chrome after a real-time wait, over the
-DevTools protocol: usage cdp_shot.py URL OUT WIDTH HEIGHT SCALE WAIT."""
+DevTools protocol: usage screenshot.py URL OUT WIDTH HEIGHT SCALE WAIT."""
 import base64, json, subprocess, sys, time, urllib.request, tempfile
 
 import websocket

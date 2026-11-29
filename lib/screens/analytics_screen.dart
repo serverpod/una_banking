@@ -22,7 +22,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final session = context.bank;
     final picker = SegmentedControl<int>(
       value: _monthsBack,
       onChanged: (value) => setState(() => _monthsBack = value),
@@ -36,77 +35,72 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         ),
       ],
     );
-    return ListenableBuilder(
-      listenable: session,
-      builder: (context, _) {
-        final month = _month;
-        return PageContainer(
-          scrollable: true,
-          maxWidth: 1200,
-          child: FormFactorBuilder(
-            mobile: (context) => UnaColumn(
-              gap: GapSize.lg,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                picker,
-                _Summary(month: month),
-                _ByCategory(month: month),
-                const _Monthly(),
-                _Budgets(month: month),
-                const _Subscriptions(),
-              ],
+    final month = _month;
+    return PageContainer(
+      scrollable: true,
+      maxWidth: 1200,
+      child: FormFactorBuilder(
+        mobile: (context) => UnaColumn(
+          gap: GapSize.lg,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            picker,
+            _Summary(month: month),
+            _ByCategory(month: month),
+            const _Monthly(),
+            _Budgets(month: month),
+            const _Subscriptions(),
+          ],
+        ),
+        desktop: (context) => UnaColumn(
+          gap: GapSize.lg,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PageHeader(
+              title: 'Analytics',
+              subtitle: 'Where your money went, and where it is going',
+              actions: [picker],
             ),
-            desktop: (context) => UnaColumn(
-              gap: GapSize.lg,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                PageHeader(
-                  title: 'Analytics',
-                  subtitle: 'Where your money went, and where it is going',
-                  actions: [picker],
-                ),
-                _Summary(month: month),
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final gap = Theme.of(context).layoutTheme.gap(GapSize.lg);
-                    final left = UnaColumn(
-                      gap: GapSize.lg,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _ByCategory(month: month),
-                        const _Subscriptions(),
-                      ],
-                    );
-                    final right = UnaColumn(
-                      gap: GapSize.lg,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const _Monthly(),
-                        _Budgets(month: month),
-                      ],
-                    );
-                    if (constraints.maxWidth < 860) {
-                      return UnaColumn(
-                        gap: GapSize.lg,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [left, right],
-                      );
-                    }
-                    return Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(child: left),
-                        SizedBox(width: gap),
-                        Expanded(child: right),
-                      ],
-                    );
-                  },
-                ),
-              ],
+            _Summary(month: month),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final gap = Theme.of(context).layoutTheme.gap(GapSize.lg);
+                final left = UnaColumn(
+                  gap: GapSize.lg,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _ByCategory(month: month),
+                    const _Subscriptions(),
+                  ],
+                );
+                final right = UnaColumn(
+                  gap: GapSize.lg,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const _Monthly(),
+                    _Budgets(month: month),
+                  ],
+                );
+                if (constraints.maxWidth < 860) {
+                  return UnaColumn(
+                    gap: GapSize.lg,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [left, right],
+                  );
+                }
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: left),
+                    SizedBox(width: gap),
+                    Expanded(child: right),
+                  ],
+                );
+              },
             ),
-          ),
-        );
-      },
+          ],
+        ),
+      ),
     );
   }
 }
