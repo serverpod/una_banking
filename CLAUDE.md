@@ -1,13 +1,13 @@
 # Working notes for `una_banking`
 
 **Una Banking** is a fictional money app built entirely from
-[`una`](https://github.com/vlidholt/una) widgets: one of the example apps
+[`una`](https://github.com/serverpod/una) widgets: one of the example apps
 that show the package in a real product. It deploys to
-<https://vlidholt.github.io/una_banking/> on every push to `main`.
+<https://docs.serverpod.dev/una_banking/> on every push to `main`.
 
 `una`'s own `CLAUDE.md` is the reference for the package — theme
 architecture, motion, glass, overlays, Flutter gotchas, test habits — and
-Una Social and Una Cowork (`vlidholt/una_social`, `vlidholt/una_cowork`)
+Una Social and Una Cowork (`serverpod/una_social`, `serverpod/una_cowork`)
 are the sibling apps whose setup this one copies.
 
 ## Depending on una
