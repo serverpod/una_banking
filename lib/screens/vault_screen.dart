@@ -38,7 +38,27 @@ class VaultScreen extends StatelessWidget {
             expandedHeight: 240,
             // In line with the page under it on a wide window.
             maxWidth: 760,
-            background: RevealImage.asset(vault.photo, fit: BoxFit.cover),
+            // The bar shows its background as it is: the ground the
+            // titles are read on, in either brightness, is the app's.
+            background: Stack(
+              fit: StackFit.expand,
+              children: [
+                RevealImage.asset(vault.photo, fit: BoxFit.cover),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        theme.colorScheme.background.withValues(alpha: 0),
+                        theme.colorScheme.background,
+                      ],
+                      stops: const [.45, 1],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
           SliverToBoxAdapter(
             child: PageContainer(
