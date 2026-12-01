@@ -71,8 +71,10 @@ flutter pub get
 flutter run -d chrome
 ```
 
-To work against a local checkout of una, put a `pubspec_overrides.yaml`
-beside `pubspec.yaml` (it is gitignored):
+una comes from git on purpose. `pubspec.yaml` follows its `main` branch,
+since this app is a test bed for changes to una that are not released yet,
+and `pubspec.lock` pins the commit. To work against a local checkout of una,
+add a `pubspec_overrides.yaml` (it is gitignored):
 
 ```yaml
 dependency_overrides:
