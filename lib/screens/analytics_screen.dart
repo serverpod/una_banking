@@ -22,12 +22,12 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final picker = SegmentedControl<int>(
+    final picker = UnaSegmentedControl<int>(
       value: _monthsBack,
       onChanged: (value) => setState(() => _monthsBack = value),
       segments: [
-        const Segment(value: 0, label: Text('This month')),
-        Segment(
+        const UnaSegment(value: 0, label: Text('This month')),
+        UnaSegment(
           value: 1,
           label: Text(
             DateFormat.MMMM().format(DateTime(today.year, today.month - 1)),
@@ -36,7 +36,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       ],
     );
     final month = _month;
-    return PageContainer(
+    return UnaPageContainer(
       scrollable: true,
       maxWidth: 1200,
       child: FormFactorBuilder(
@@ -64,7 +64,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             _Summary(month: month),
             LayoutBuilder(
               builder: (context, constraints) {
-                final gap = Theme.of(context).layoutTheme.gap(GapSize.lg);
+                final gap = UnaTheme.of(context).layoutTheme.gap(GapSize.lg);
                 final left = UnaColumn(
                   gap: GapSize.lg,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -113,7 +113,7 @@ class _Summary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     final session = context.bank;
     final spent = session.spentIn(month);
     final current = month.month == today.month && month.year == today.year;
@@ -134,7 +134,7 @@ class _Summary extends StatelessWidget {
           (txn.kind == TxnKind.income || txn.kind == TxnKind.transfer),
     );
     final saved = -sum((txn) => txn.kind == TxnKind.vault);
-    Widget tile(IconData icon, String label, double value) => StatTile(
+    Widget tile(IconData icon, String label, double value) => UnaStatTile(
       icon: PhosphorIcon(icon),
       value: AmountText(
         value,
@@ -175,17 +175,17 @@ class _ByCategory extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     final scheme = theme.colorScheme;
     final session = context.bank;
     final entries = session.spendingByCategory(month);
     final total = entries.fold<double>(0, (sum, entry) => sum + entry.$2);
     final hidden = session.hideBalances;
-    return Card(
+    return UnaCard(
       title: const Text('Spending by category'),
       description: Text(DateFormat.yMMMM().format(month)),
       child: entries.isEmpty
-          ? const Empty(
+          ? const UnaEmpty(
               icon: PhosphorIcon(PhosphorIconsRegular.chartPieSlice),
               title: Text('Nothing spent yet'),
               description: Text('Card payments land here as you make them.'),
@@ -196,10 +196,10 @@ class _ByCategory extends StatelessWidget {
                 Center(
                   child: SizedBox.square(
                     dimension: 220,
-                    child: DonutChart(
+                    child: UnaDonutChart(
                       segments: [
                         for (final (category, value) in entries)
-                          ChartSegment(
+                          UnaChartSegment(
                             label: category.label,
                             value: value,
                             color: category.color,
@@ -231,7 +231,7 @@ class _ByCategory extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 6),
                     child: Row(
                       children: [
-                        IconTile(
+                        UnaIconTile(
                           size: 34,
                           icon: PhosphorIcon(category.icon),
                           foregroundColor: category.color,
@@ -269,7 +269,7 @@ class _ByCategory extends StatelessWidget {
                               Row(
                                 children: [
                                   Expanded(
-                                    child: ProgressBar(
+                                    child: UnaProgressBar(
                                       value: value / total,
                                       color: category.color,
                                       height: 4,
@@ -314,7 +314,7 @@ class _Monthly extends StatelessWidget {
         values.take(values.length - 1).reduce((a, b) => a + b) /
         (values.length - 1);
     final hidden = session.hideBalances;
-    return Card(
+    return UnaCard(
       title: const Text('Month by month'),
       description: Text(
         hidden
@@ -323,9 +323,9 @@ class _Monthly extends StatelessWidget {
       ),
       child: SizedBox(
         height: 220,
-        child: BarChart(
+        child: UnaBarChart(
           labels: labels,
-          series: [ChartSeries(label: 'Spent', values: values)],
+          series: [UnaChartSeries(label: 'Spent', values: values)],
           valueFormatter: (value) =>
               hidden ? '€••••' : money(value, Currency.eur, decimals: 0),
           tickFormatter: (value) => hidden
@@ -346,13 +346,13 @@ class _Budgets extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     final scheme = theme.colorScheme;
     final session = context.bank;
-    return ListSection(
+    return UnaListSection(
       margin: EdgeInsets.zero,
       header: const Text('Budgets'),
-      headerTrailing: Button.link(
+      headerTrailing: UnaButton.link(
         onPressed: () => showDemoToast(
           context,
           'Budgets are set for the month',
@@ -366,8 +366,8 @@ class _Budgets extends StatelessWidget {
             final spent = session.spentIn(month, category: category);
             final share = spent / budget;
             final over = spent > budget;
-            return ListTile(
-              leading: IconTile(
+            return UnaListTile(
+              leading: UnaIconTile(
                 icon: PhosphorIcon(category.icon),
                 foregroundColor: category.color,
                 backgroundColor: category.color.withValues(alpha: .14),
@@ -375,7 +375,7 @@ class _Budgets extends StatelessWidget {
               title: Text(category.label),
               subtitle: Padding(
                 padding: const EdgeInsets.only(top: 6),
-                child: ProgressBar(
+                child: UnaProgressBar(
                   value: share.clamp(0, 1).toDouble(),
                   height: 6,
                   color: over
@@ -423,11 +423,11 @@ class _Subscriptions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     final total = subscriptions.fold<double>(0, (sum, s) => sum + s.amount);
     final sorted = [...subscriptions]
       ..sort((a, b) => a.nextCharge.compareTo(b.nextCharge));
-    return ListSection(
+    return UnaListSection(
       margin: EdgeInsets.zero,
       header: const Text('Subscriptions'),
       headerTrailing: Text(
@@ -436,7 +436,7 @@ class _Subscriptions extends StatelessWidget {
       ),
       children: [
         for (final subscription in sorted)
-          ListTile(
+          UnaListTile(
             leading: MerchantLogo(subscription.merchant),
             title: Text(subscription.merchant.name),
             subtitle: Text(

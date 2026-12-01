@@ -62,7 +62,7 @@ class AmountEntry extends StatefulWidget {
 class _AmountEntryState extends State<AmountEntry> {
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     final scheme = theme.colorScheme;
     return Focus(
       autofocus: true,
@@ -194,7 +194,7 @@ class _Key extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     final scheme = theme.colorScheme;
     return Pressable(
       onPressed: onPressed,

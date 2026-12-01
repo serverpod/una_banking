@@ -21,9 +21,9 @@ the same way.
 ## The app
 
 - `main.dart` builds the themes once per (brightness, Liquid Glass) pair:
-  the default style on `ColorScheme.fromSeed(brandSeed, neutral:
+  the default style on `UnaColorScheme.fromSeed(brandSeed, neutral:
   brandNeutral)` (a coral and warm graphite), text in Inter through a
-  static `GoogleFonts` tear-off, charts in `ChartPalette.orange` rather
+  static `GoogleFonts` tear-off, charts in `UnaChartPalette.orange` rather
   than una's default green. Dark is the default theme mode, on purpose
   (`themeModeProvider` in `app_state.dart`). On the web it disables the
   browser's own context menu.
@@ -44,7 +44,7 @@ the same way.
   depends on it. Many readers here are `const` (the shell's eye and bell,
   Home's and Payments' sections), and a `ListenableBuilder` around a page
   would skip them when it rebuilt, so no page has one.
-- `shell.dart` is a `NavigationScaffold`: the top bar from 1024 wide
+- `shell.dart` is a `UnaNavigationScaffold`: the top bar from 1024 wide
   (`BankShell.topBarFrom`, read from a `LayoutBuilder`: the package's
   `auto` layout would switch at 768), otherwise its own phone app bar
   (portrait, logo, eye and bell) and the floating bottom bar. Profile is a
@@ -61,7 +61,7 @@ the same way.
   veil).
 - `widgets/keypad.dart`: `AmountInput` and `AmountEntry`, the big amount
   and the keypad, which also takes the keyboard's digits. The PIN change
-  is an `OtpField(obscureText: true)`.
+  is a `UnaOtpField(obscureText: true)`.
 
 ## Rules the screens follow
 
@@ -72,7 +72,7 @@ the same way.
   builder nested inside it, or it asserts that it found none.
 - Nothing is a dead end: a control with nowhere to go answers with a toast
   (`showDemoToast`).
-- **Photographs are `RevealImage`s** (the vaults' photos, wherever they
+- **Photographs are `UnaRevealImage`s** (the vaults' photos, wherever they
   show). The shell precaches the portraits and every vault photo when it
   first builds, so Home and a vault's page open with their pictures. The
   cards are painted in code and have no pictures to load.

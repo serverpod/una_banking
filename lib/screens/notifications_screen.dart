@@ -9,13 +9,13 @@ class NotificationsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     final scheme = theme.colorScheme;
     final session = context.bank;
     final fresh = session.notices.where((notice) => !notice.read).toList();
     final earlier = session.notices.where((notice) => notice.read).toList();
-    ListTile tile(Notice notice) => ListTile(
-      leading: IconTile(
+    UnaListTile tile(Notice notice) => UnaListTile(
+      leading: UnaIconTile(
         icon: PhosphorIcon(notice.icon),
         foregroundColor: notice.read ? null : scheme.tint,
       ),
@@ -42,18 +42,18 @@ class NotificationsScreen extends StatelessWidget {
             ),
       onTap: () => session.update(() => notice.read = true),
     );
-    return Scaffold(
-      appBar: AppBar(
+    return UnaScaffold(
+      appBar: UnaAppBar(
         title: const Text('Notifications'),
         actions: [
           if (fresh.isNotEmpty)
-            Button(
+            UnaButton(
               onPressed: session.markAllRead,
               child: const Text('Mark all read'),
             ),
         ],
       ),
-      body: PageContainer(
+      body: UnaPageContainer(
         scrollable: true,
         maxWidth: 720,
         child: UnaColumn(
@@ -61,7 +61,7 @@ class NotificationsScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (fresh.isEmpty && earlier.isEmpty)
-              const Empty(
+              const UnaEmpty(
                 icon: PhosphorIcon(PhosphorIconsRegular.bellSimpleSlash),
                 title: Text('All quiet'),
                 description: Text(
@@ -69,13 +69,13 @@ class NotificationsScreen extends StatelessWidget {
                 ),
               ),
             if (fresh.isNotEmpty)
-              ListSection(
+              UnaListSection(
                 margin: EdgeInsets.zero,
                 header: const Text('New'),
                 children: [for (final notice in fresh) tile(notice)],
               ),
             if (earlier.isNotEmpty)
-              ListSection(
+              UnaListSection(
                 margin: EdgeInsets.zero,
                 header: const Text('Earlier'),
                 children: [for (final notice in earlier) tile(notice)],

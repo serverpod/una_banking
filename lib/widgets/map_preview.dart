@@ -14,7 +14,7 @@ class MapPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     final scheme = theme.colorScheme;
     final dark = theme.brightness == Brightness.dark;
     return Semantics(
@@ -76,7 +76,7 @@ class MapPreview extends StatelessWidget {
                 end: 10,
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: Glass(
+                  child: UnaGlass(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
                       vertical: 6,

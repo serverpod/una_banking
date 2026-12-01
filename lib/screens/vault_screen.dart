@@ -14,7 +14,7 @@ class VaultScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     final scheme = theme.colorScheme;
     final session = context.bank;
     final vault = session.vault(vaultId);
@@ -24,13 +24,13 @@ class VaultScreen extends StatelessWidget {
     final left = vault.target - vault.saved;
     // At the pace of the round-ups and a weekly €25, when it is full.
     final weeks = (left / (vault.roundUps ? 37 : 25)).ceil();
-    return Scaffold(
+    return UnaScaffold(
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(
           parent: AlwaysScrollableScrollPhysics(),
         ),
         slivers: [
-          SliverAppBar.large(
+          UnaSliverAppBar.large(
             title: Text(vault.name),
             subtitle: Text(
               '${money(vault.saved, Currency.eur, decimals: 0)} of ${money(vault.target, Currency.eur, decimals: 0)}',
@@ -43,7 +43,7 @@ class VaultScreen extends StatelessWidget {
             background: Stack(
               fit: StackFit.expand,
               children: [
-                RevealImage.asset(vault.photo, fit: BoxFit.cover),
+                UnaRevealImage.asset(vault.photo, fit: BoxFit.cover),
                 DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
@@ -61,16 +61,16 @@ class VaultScreen extends StatelessWidget {
             ),
           ),
           SliverToBoxAdapter(
-            child: PageContainer(
+            child: UnaPageContainer(
               maxWidth: 760,
               child: UnaColumn(
                 gap: GapSize.lg,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Card(
+                  UnaCard(
                     child: Row(
                       children: [
-                        ProgressRing(
+                        UnaProgressRing(
                           value: vault.progress,
                           size: 88,
                           strokeWidth: 9,
@@ -111,7 +111,7 @@ class VaultScreen extends StatelessWidget {
                     gap: GapSize.sm,
                     children: [
                       Expanded(
-                        child: Button(
+                        child: UnaButton(
                           leading: const PhosphorIcon(
                             PhosphorIconsBold.plus,
                           ),
@@ -120,7 +120,7 @@ class VaultScreen extends StatelessWidget {
                         ),
                       ),
                       Expanded(
-                        child: Button.outline(
+                        child: UnaButton.outline(
                           leading: const PhosphorIcon(
                             PhosphorIconsBold.minus,
                           ),
@@ -136,12 +136,12 @@ class VaultScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  ListSection(
+                  UnaListSection(
                     margin: EdgeInsets.zero,
                     header: const Text('Saving automatically'),
                     children: [
-                      SwitchListTile(
-                        secondary: IconTile(
+                      UnaSwitchListTile(
+                        secondary: UnaIconTile(
                           icon: const PhosphorIcon(
                             PhosphorIconsRegular.coins,
                           ),
@@ -155,8 +155,8 @@ class VaultScreen extends StatelessWidget {
                         onChanged: (value) =>
                             session.update(() => vault.roundUps = value),
                       ),
-                      ListTile(
-                        leading: const IconTile(
+                      UnaListTile(
+                        leading: const UnaIconTile(
                           icon: PhosphorIcon(
                             PhosphorIconsRegular.calendarCheck,
                           ),
@@ -172,18 +172,18 @@ class VaultScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  ListSection(
+                  UnaListSection(
                     margin: EdgeInsets.zero,
                     header: const Text('History'),
                     children: [
                       if (history.isEmpty)
-                        const ListTile(
+                        const UnaListTile(
                           title: Text('Nothing moved yet'),
                           subtitle: Text('Money you add shows here'),
                         ),
                       for (final txn in history)
-                        ListTile(
-                          leading: IconTile(
+                        UnaListTile(
+                          leading: UnaIconTile(
                             icon: PhosphorIcon(
                               txn.amount < 0
                                   ? PhosphorIconsRegular.arrowDown
@@ -204,8 +204,8 @@ class VaultScreen extends StatelessWidget {
                             ),
                           ),
                         ),
-                      ListTile(
-                        leading: const IconTile(
+                      UnaListTile(
+                        leading: const UnaIconTile(
                           icon: PhosphorIcon(PhosphorIconsRegular.coins),
                         ),
                         title: const Text('Round-ups since you opened it'),

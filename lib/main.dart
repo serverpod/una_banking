@@ -41,7 +41,7 @@ const _weights = [
 /// for every amount and a bold that carries a balance. One object for the
 /// whole run; the method is a static tear-off, so the theme compares equal
 /// however often it is built.
-final appTextTheme = TextTheme.fromGoogleFont(GoogleFonts.inter);
+final appTextTheme = UnaTextTheme.fromGoogleFont(GoogleFonts.inter);
 
 /// Fetches the faces and completes once they are registered, or when
 /// fetching fails or is disabled (offline, tests): the text then renders in
@@ -69,8 +69,8 @@ const brandSeed = Color(0xFFF2643D);
 /// rather than blue-black, and the cards and the coral carry the colour.
 const brandNeutral = Color(0xFF6E6670);
 
-final _lightScheme = ColorScheme.fromSeed(brandSeed, neutral: brandNeutral);
-final _darkScheme = ColorScheme.fromSeed(
+final _lightScheme = UnaColorScheme.fromSeed(brandSeed, neutral: brandNeutral);
+final _darkScheme = UnaColorScheme.fromSeed(
   brandSeed,
   neutral: brandNeutral,
   brightness: Brightness.dark,
@@ -79,18 +79,18 @@ final _darkScheme = ColorScheme.fromSeed(
 /// The package's default look (Fluid: soft glass, large radii, lively
 /// motion) on the brand colours, built once per setting: an unequal theme
 /// per build would be a theme change on every rebuild.
-ThemeData themeFor(Brightness brightness, LiquidGlassMode mode) =>
-    _themes[(brightness, mode)] ??= ThemeData(
+UnaThemeData themeFor(Brightness brightness, LiquidGlassMode mode) =>
+    _themes[(brightness, mode)] ??= UnaThemeData(
       colorScheme: brightness == Brightness.dark ? _darkScheme : _lightScheme,
       // Charts in the brand's coral family rather than una's default green.
-      chartPalette: ChartPalette.orange,
+      chartPalette: UnaChartPalette.orange,
       textTheme: appTextTheme,
       liquidGlass: mode == LiquidGlassMode.auto
           ? null
           : LiquidGlassTheme(mode: mode),
     );
 
-final _themes = <(Brightness, LiquidGlassMode), ThemeData>{};
+final _themes = <(Brightness, LiquidGlassMode), UnaThemeData>{};
 
 /// Every app-level provider: the settings, the shell's destination and
 /// selected card, and the session. They sit above [UnaApp], so every route

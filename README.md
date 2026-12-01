@@ -52,9 +52,9 @@ statement and the notifications change; nothing ever leaves the app.
 ## The look
 
 The package's default style (Fluid) on its own colours:
-`ColorScheme.fromSeed` with a warm coral (`#F2643D`) and warm graphite
+`UnaColorScheme.fromSeed` with a warm coral (`#F2643D`) and warm graphite
 greys, dark by default, with charts in
-una's orange palette (`ChartPalette.orange`) rather than its default
+una's orange palette (`UnaChartPalette.orange`) rather than its default
 green, set in Inter with tabular figures for every amount. The logo is drawn in code (`lib/widgets/logo.dart`) and the web
 icons are rendered from it
 (`UPDATE_APP_ICONS=1 flutter test test/app_icons_test.dart`); so are the

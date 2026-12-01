@@ -104,7 +104,7 @@ class CurrencyBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     final symbol = currency.symbol.length > 2
         ? currency.code.substring(0, 1)
         : currency.symbol;

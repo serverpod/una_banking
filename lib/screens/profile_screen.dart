@@ -70,7 +70,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           _account(context),
           _help(context),
         ];
-        return PageContainer(
+        return UnaPageContainer(
           scrollable: true,
           maxWidth: 1100,
           child: FormFactorBuilder(
@@ -89,7 +89,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 LayoutBuilder(
                   builder: (context, constraints) {
-                    final gap = Theme.of(context).layoutTheme.gap(GapSize.lg);
+                    final gap = UnaTheme.of(context).layoutTheme
+                        .gap(GapSize.lg);
                     final left = UnaColumn(
                       gap: GapSize.lg,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -126,9 +127,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _header(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     final session = context.bank;
-    return Card(
+    return UnaCard(
       child: Column(
         children: [
           Row(
@@ -142,7 +143,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Text(People.me.name, style: theme.textTheme.h4),
                     Text(People.me.handle, style: theme.textTheme.muted),
                     const Gap.xs(),
-                    Badge(
+                    UnaBadge(
                       backgroundColor: theme.colorScheme.tint.withValues(
                         alpha: .14,
                       ),
@@ -193,8 +194,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final glass = liquidGlassProvider.of(context);
     final scale = textScaleProvider.of(context);
     final session = context.bank;
-    final mobile = Theme.of(context).formFactor == FormFactor.mobile;
-    return ListSection(
+    final mobile = UnaTheme.of(context).formFactor == FormFactor.mobile;
+    return UnaListSection(
       margin: EdgeInsets.zero,
       header: const Text('Appearance'),
       children: [
@@ -202,15 +203,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
           context,
           icon: PhosphorIconsRegular.moon,
           title: 'Theme',
-          control: SegmentedControl<ThemeMode>(
+          control: UnaSegmentedControl<UnaThemeMode>(
             value: themeMode.value,
             size: ControlSize.sm,
             expands: mobile,
             onChanged: (mode) => themeMode.value = mode,
             segments: const [
-              Segment(value: ThemeMode.light, label: Text('Light')),
-              Segment(value: ThemeMode.dark, label: Text('Dark')),
-              Segment(value: ThemeMode.system, label: Text('Auto')),
+              UnaSegment(value: UnaThemeMode.light, label: Text('Light')),
+              UnaSegment(value: UnaThemeMode.dark, label: Text('Dark')),
+              UnaSegment(value: UnaThemeMode.system, label: Text('Auto')),
             ],
           ),
         ),
@@ -219,20 +220,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
           icon: PhosphorIconsRegular.drop,
           title: 'Liquid Glass',
           subtitle: 'Auto is on for iPhone, iPad and Mac',
-          control: SegmentedControl<LiquidGlassMode>(
+          control: UnaSegmentedControl<LiquidGlassMode>(
             value: glass.value,
             size: ControlSize.sm,
             expands: mobile,
             onChanged: (mode) => glass.value = mode,
             segments: const [
-              Segment(value: LiquidGlassMode.auto, label: Text('Auto')),
-              Segment(value: LiquidGlassMode.always, label: Text('On')),
-              Segment(value: LiquidGlassMode.never, label: Text('Off')),
+              UnaSegment(value: LiquidGlassMode.auto, label: Text('Auto')),
+              UnaSegment(value: LiquidGlassMode.always, label: Text('On')),
+              UnaSegment(value: LiquidGlassMode.never, label: Text('Off')),
             ],
           ),
         ),
-        SwitchListTile(
-          secondary: const IconTile(
+        UnaSwitchListTile(
+          secondary: const UnaIconTile(
             icon: PhosphorIcon(PhosphorIconsRegular.eyeSlash),
           ),
           title: const Text('Hide balances'),
@@ -240,14 +241,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
           value: session.hideBalances,
           onChanged: (_) => session.toggleHideBalances(),
         ),
-        ListTile(
-          leading: const IconTile(
+        UnaListTile(
+          leading: const UnaIconTile(
             icon: PhosphorIcon(PhosphorIconsRegular.textAa),
           ),
           title: const Text('Text size'),
           subtitle: Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Slider(
+            child: UnaSlider(
               value: scale.value,
               min: .85,
               max: 1.3,
@@ -271,17 +272,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
     required Widget control,
     String? subtitle,
   }) {
-    final mobile = Theme.of(context).formFactor == FormFactor.mobile;
+    final mobile = UnaTheme.of(context).formFactor == FormFactor.mobile;
     if (!mobile) {
-      return ListTile(
-        leading: IconTile(icon: PhosphorIcon(icon)),
+      return UnaListTile(
+        leading: UnaIconTile(icon: PhosphorIcon(icon)),
         title: Text(title),
         subtitle: subtitle == null ? null : Text(subtitle),
         trailing: control,
       );
     }
-    return ListTile(
-      leading: IconTile(icon: PhosphorIcon(icon)),
+    return UnaListTile(
+      leading: UnaIconTile(icon: PhosphorIcon(icon)),
       title: Text(title),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -295,12 +296,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _securitySection(BuildContext context) {
-    return ListSection(
+    return UnaListSection(
       margin: EdgeInsets.zero,
       header: const Text('Security'),
       children: [
-        SwitchListTile(
-          secondary: const IconTile(
+        UnaSwitchListTile(
+          secondary: const UnaIconTile(
             icon: PhosphorIcon(PhosphorIconsRegular.shieldCheck),
           ),
           title: const Text('Two-step verification'),
@@ -313,23 +314,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 context,
                 'Two-step verification is off',
                 description: 'We recommend keeping it on.',
-                variant: ToastVariant.warning,
+                variant: UnaToastVariant.warning,
                 actionLabel: 'Turn on',
                 onAction: () => setState(() => _twoFactor = true),
               );
             }
           },
         ),
-        SwitchListTile(
-          secondary: const IconTile(
+        UnaSwitchListTile(
+          secondary: const UnaIconTile(
             icon: PhosphorIcon(PhosphorIconsRegular.scan),
           ),
           title: const Text('Face ID to open the app'),
           value: _biometrics,
           onChanged: (value) => setState(() => _biometrics = value),
         ),
-        ListTile(
-          leading: const IconTile(
+        UnaListTile(
+          leading: const UnaIconTile(
             icon: PhosphorIcon(PhosphorIconsRegular.password),
           ),
           title: const Text('Change passcode'),
@@ -341,14 +342,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
         for (final device in _devices)
-          ListTile(
-            leading: IconTile(icon: PhosphorIcon(device.icon)),
+          UnaListTile(
+            leading: UnaIconTile(icon: PhosphorIcon(device.icon)),
             title: Text(device.name),
             subtitle: Text(device.where),
             trailing: device.current
-                ? Badge.secondary(child: const Text('This device'))
-                : Button.ghost(
-                    size: ButtonSize.sm,
+                ? UnaBadge.secondary(child: const Text('This device'))
+                : UnaButton.ghost(
+                    size: UnaButtonSize.sm,
                     onPressed: () {
                       setState(() => _devices.remove(device));
                       showBankToast(
@@ -366,25 +367,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _notifications(BuildContext context) {
-    return ListSection(
+    return UnaListSection(
       margin: EdgeInsets.zero,
       header: const Text('Notifications'),
-      headerTrailing: Button.link(
+      headerTrailing: UnaButton.link(
         onPressed: () =>
             context.pushPage<void>((context) => const NotificationsScreen()),
         child: const Text('See all'),
       ),
       children: [
-        SwitchListTile(
-          secondary: const IconTile(
+        UnaSwitchListTile(
+          secondary: const UnaIconTile(
             icon: PhosphorIcon(PhosphorIconsRegular.creditCard),
           ),
           title: const Text('Every payment'),
           value: _payments,
           onChanged: (value) => setState(() => _payments = value),
         ),
-        SwitchListTile(
-          secondary: const IconTile(
+        UnaSwitchListTile(
+          secondary: const UnaIconTile(
             icon: PhosphorIcon(PhosphorIconsRegular.shieldWarning),
           ),
           title: const Text('Security alerts'),
@@ -392,8 +393,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           value: _security,
           onChanged: (value) => setState(() => _security = value),
         ),
-        SwitchListTile(
-          secondary: const IconTile(
+        UnaSwitchListTile(
+          secondary: const UnaIconTile(
             icon: PhosphorIcon(PhosphorIconsRegular.chartLineUp),
           ),
           title: const Text('Weekly insights'),
@@ -406,12 +407,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _account(BuildContext context) {
-    return ListSection(
+    return UnaListSection(
       margin: EdgeInsets.zero,
       header: const Text('Account'),
       children: [
-        ListTile(
-          leading: const IconTile(
+        UnaListTile(
+          leading: const UnaIconTile(
             icon: PhosphorIcon(PhosphorIconsRegular.crown),
           ),
           title: const Text('Plan'),
@@ -423,16 +424,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
             description: 'Metal card, travel insurance and no exchange fees on weekdays.',
           ),
         ),
-        ListTile(
-          leading: const IconTile(
+        UnaListTile(
+          leading: const UnaIconTile(
             icon: PhosphorIcon(PhosphorIconsRegular.identificationCard),
           ),
           title: const Text('Personal details'),
           showChevron: true,
           onTap: () => showDemoToast(context, 'Personal details'),
         ),
-        ListTile(
-          leading: const IconTile(
+        UnaListTile(
+          leading: const UnaIconTile(
             icon: PhosphorIcon(PhosphorIconsRegular.bank),
           ),
           title: const Text('Linked accounts'),
@@ -440,8 +441,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           showChevron: true,
           onTap: () => showDemoToast(context, 'Linked accounts'),
         ),
-        ListTile(
-          leading: const IconTile(
+        UnaListTile(
+          leading: const UnaIconTile(
             icon: PhosphorIcon(PhosphorIconsRegular.fileText),
           ),
           title: const Text('Statements'),
@@ -457,12 +458,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _help(BuildContext context) {
-    return ListSection(
+    return UnaListSection(
       margin: EdgeInsets.zero,
       header: const Text('Help'),
       children: [
-        ListTile(
-          leading: const IconTile(
+        UnaListTile(
+          leading: const UnaIconTile(
             icon: PhosphorIcon(PhosphorIconsRegular.chatsCircle),
           ),
           title: const Text('Chat with us'),
@@ -474,14 +475,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
             description: 'A real app would open a chat with a person here.',
           ),
         ),
-        ListTile(
-          leading: const IconTile(
+        UnaListTile(
+          leading: const UnaIconTile(
             icon: PhosphorIcon(PhosphorIconsRegular.info),
           ),
           title: const Text('About Una Banking'),
           showChevron: true,
           onTap: () => context.pushPage<void>(
-            (context) => const LicensePage(
+            (context) => const UnaLicensePage(
               applicationName: 'Una Banking',
               applicationVersion: '1.0',
               applicationIcon: SizedBox.square(
@@ -494,7 +495,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
         ),
-        ListTile(
+        UnaListTile(
           title: const Text('Sign out'),
           destructive: true,
           onTap: () => showDemoToast(
@@ -517,7 +518,7 @@ class _Figure extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     return Column(
       children: [
         DefaultTextStyle.merge(

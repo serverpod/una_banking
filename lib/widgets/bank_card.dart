@@ -119,7 +119,7 @@ class _Face extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     final ink = _darkInk(card.design)
         ? const Color(0xFF1F1A1C)
         : const Color(0xFFFFFFFF);
@@ -283,7 +283,7 @@ class _NetworkMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = UnaTheme.of(context);
     return SizedBox(
       width: width,
       child: Column(

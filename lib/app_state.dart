@@ -10,7 +10,7 @@ import 'package:una/una.dart';
 /// Profile page writes them, and so do the shell's quick switches.
 
 /// Dark is the app's own look: a bank at night. Light is one tap away.
-final themeModeProvider = Provider((_) => Signal(ThemeMode.dark));
+final themeModeProvider = Provider((_) => Signal(UnaThemeMode.dark));
 
 /// Whether the app draws with Liquid Glass: `auto` on iOS and macOS, as
 /// the package decides, or forced on or off — off to see on an iPhone what
@@ -36,6 +36,7 @@ void toggleThemeMode(BuildContext context) {
   themeModeProvider
       .of(context)
       .updateValue(
-        (mode) => mode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark,
+        (mode) =>
+            mode == UnaThemeMode.dark ? UnaThemeMode.light : UnaThemeMode.dark,
       );
 }
