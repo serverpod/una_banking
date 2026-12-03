@@ -86,6 +86,13 @@ the same way.
 - `test/interactions_test.dart` covers the session's moves and, in the
   app: sending from a person to done, an amount over the balance, freezing
   a card, hiding balances, notifications, and the desktop's exchange.
+- `test/keyboard_test.dart` gives a phone (390 × 844) a keyboard and
+  types in every text field there is: the statement's search, and in
+  their sheets Send (the search for a person, the note), Request,
+  Exchange, New card and Change PIN. Each field has to end above the keys
+  with nothing overflowing (`expectFieldsClearTheKeyboard`, from una's
+  keyboard guide). A new page or flow with a text field gets a test
+  there.
 - `test/app_icons_test.dart` paints the logo's mark at each web icon
   size; `UPDATE_APP_ICONS=1` writes them to `web/`.
 - `test/support.dart` holds the helpers: the three window sizes,
