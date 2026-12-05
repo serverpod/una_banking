@@ -41,67 +41,67 @@ abstract final class People {
     'me',
     'Alex Moreau',
     '@alexmoreau',
-    'assets/images/avatar_me.jpg',
+    'assets/images/avatar_me.webp',
   );
   static const maya = Person(
     'maya',
     'Maya Lindqvist',
     '@mayal',
-    'assets/images/avatar_maya.jpg',
+    'assets/images/avatar_maya.webp',
   );
   static const jonas = Person(
     'jonas',
     'Jonas Weber',
     '@jonasw',
-    'assets/images/avatar_jonas.jpg',
+    'assets/images/avatar_jonas.webp',
   );
   static const ines = Person(
     'ines',
     'Inès Laurent',
     '@ines.l',
-    'assets/images/avatar_ines.jpg',
+    'assets/images/avatar_ines.webp',
   );
   static const samir = Person(
     'samir',
     'Samir Haddad',
     '@samirh',
-    'assets/images/avatar_samir.jpg',
+    'assets/images/avatar_samir.webp',
   );
   static const mei = Person(
     'mei',
     'Mei Tanaka',
     '@meitanaka',
-    'assets/images/avatar_mei.jpg',
+    'assets/images/avatar_mei.webp',
   );
   static const oliver = Person(
     'oliver',
     'Oliver Mensah',
     '@olimensah',
-    'assets/images/avatar_oliver.jpg',
+    'assets/images/avatar_oliver.webp',
   );
   static const ruth = Person(
     'ruth',
     'Ruth Alvarez',
     '@ruthalv',
-    'assets/images/avatar_ruth.jpg',
+    'assets/images/avatar_ruth.webp',
   );
   static const hana = Person(
     'hana',
     'Hana Kobayashi',
     '@hanak',
-    'assets/images/avatar_hana.jpg',
+    'assets/images/avatar_hana.webp',
   );
   static const noah = Person(
     'noah',
     'Noah Fischer',
     '@noahf',
-    'assets/images/avatar_noah.jpg',
+    'assets/images/avatar_noah.webp',
   );
   static const zara = Person(
     'zara',
     'Zara Okafor',
     '@zaraok',
-    'assets/images/avatar_zara.jpg',
+    'assets/images/avatar_zara.webp',
   );
 
   /// The people you pay, most recent first.
@@ -467,7 +467,7 @@ const vaultSeeds = [
   VaultSeed(
     'kyoto',
     'Kyoto in spring',
-    'assets/images/vault_kyoto.jpg',
+    'assets/images/vault_kyoto.webp',
     3000,
     1860,
     roundUps: true,
@@ -476,7 +476,7 @@ const vaultSeeds = [
   VaultSeed(
     'home',
     'New flat deposit',
-    'assets/images/vault_home.jpg',
+    'assets/images/vault_home.webp',
     12000,
     7450,
     icon: PhosphorIconsFill.house,
@@ -484,7 +484,7 @@ const vaultSeeds = [
   VaultSeed(
     'bike',
     'Road bike',
-    'assets/images/vault_bike.jpg',
+    'assets/images/vault_bike.webp',
     2400,
     2040,
     icon: PhosphorIconsFill.bicycle,
@@ -492,7 +492,7 @@ const vaultSeeds = [
   VaultSeed(
     'rainy',
     'Rainy day',
-    'assets/images/vault_rainy.jpg',
+    'assets/images/vault_rainy.webp',
     5000,
     3250,
     icon: PhosphorIconsFill.umbrella,
